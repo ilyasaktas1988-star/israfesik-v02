@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="İsrafEşik: Birim fiyatı değil, gerçek tasarrufu hesapla.">
+  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="İsrafEşik">\n  <meta name="application-name" content="İsrafEşik">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>İsrafEşik · Akıllı Alışveriş</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="İsrafEşik ana sayfa">
+        <span class="brand-mark">İ</span><span>İsraf<span class="brand-light">Eşik</span></span>
+      </a>
+      <button class="icon-button" id="installBtn" hidden aria-label="Uygulamayı yükle" title="Ana ekrana ekle">↓</button>
+    </header>
+
+    <main>
+      <section class="screen active" id="homeScreen">
+        <div class="hero">
+          <div class="eyebrow"><span class="pulse"></span> AKILLI ALIŞVERİŞ ASİSTANIN</div>
+          <h1>İndirimi değil,<br><em>gerçek tasarrufu</em> hesapla.</h1>
+          <p>En büyük paket her zaman en avantajlısı değildir. Tüketim alışkanlığına göre karar ver.</p>
+          <button class="primary-button" data-go="analyze">Ürün karşılaştır <span>↗</span></button>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-leaf">✳</div>
+        </div>
+
+        <div class="section-heading"><div><span class="section-kicker">BAŞLANGIÇ</span><h2>Nasıl yardımcı olayım?</h2></div></div>
+        <div class="action-grid">
+          <button class="action-card" data-go="analyze"><span class="action-icon mint">⌕</span><strong>Ürün karşılaştır</strong><small>Paketleri ve fiyatları analiz et</small><span class="card-arrow">↗</span></button>
+          <button class="action-card" data-go="list"><span class="action-icon peach">＋</span><strong>Alışveriş listem</strong><small>İhtiyacını planla, fazlasını alma</small><span class="card-arrow">↗</span></button>
+        </div>
+        <div class="insight-card"><div class="insight-icon">✦</div><div><strong>İsrafEşik nasıl karar verir?</strong><p>Birim fiyatı; tüketim hızın ve ürünün açıldıktan sonra dayanma süresiyle birlikte değerlendirir.</p></div></div>
+        <div class="disclaimer">Bu sürüm bir araştırma prototipidir. Öneriler, girdiğin bilgilere ve model varsayımlarına dayanır.</div>
+      </section>
+
+      <section class="screen" id="analyzeScreen">
+        <div class="page-intro"><span class="section-kicker">AKILLI KARŞILAŞTIRMA</span><h1>Hangisi gerçekten<br><em>avantajlı?</em></h1><p>Ürünün tüketim bilgilerini ve karşılaştıracağın paketleri gir.</p></div>
+        <form id="analysisForm" class="form-card">
+          <div class="form-section-title"><span>01</span><div><strong>Ürün bilgisi</strong><small>Ne kadar tüketiyorsun?</small></div></div>
+          <label>Ürün adı<input id="productName" maxlength="40" placeholder="Örn. Yoğurt" value="Yoğurt" required></label>
+          <div class="field-row">
+            <label class="grow">Haftalık tüketim<input id="weeklyUse" type="number" min="1" step="1" value="750" required></label>
+            <label class="unit-field">Birim<select id="unit"><option value="g">gram (g)</option><option value="ml">mililitre (ml)</option></select></label>
+          </div>
+          <div class="field-row">
+            <label class="grow">Açıldıktan sonra kullanım süresi<input id="openLife" type="number" min="1" max="60" value="5" required></label>
+            <span class="field-suffix">gün</span>
+          </div>
+          <div class="field-row">
+            <label class="grow">Kapalı ambalaj dayanma süresi<input id="closedLife" type="number" min="1" max="365" value="30" required></label>
+            <span class="field-suffix">gün</span>
+          </div>
+          <div class="form-divider"></div>
+          <div class="form-section-title"><span>02</span><div><strong>Paket seçenekleri</strong><small>En az iki seçeneği karşılaştır</small></div></div>
+          <div id="optionsList" class="options-list">
+            <div class="option-row" data-option="0"><div class="option-label">A</div><label>Bir adet (g)<input class="pack-qty" type="number" min="1" value="500" required></label><label>Adet<input class="pack-count" type="number" min="1" max="24" value="1" required></label><label>Toplam ₺<input class="pack-price" type="number" min="0.01" step="0.01" value="60" required></label><button type="button" class="remove-option" aria-label="Seçeneği sil" disabled>×</button></div>
+            <div class="option-row" data-option="1"><div class="option-label">B</div><label>Bir adet (g)<input class="pack-qty" type="number" min="1" value="1000" required></label><label>Adet<input class="pack-count" type="number" min="1" max="24" value="1" required></label><label>Toplam ₺<input class="pack-price" type="number" min="0.01" step="0.01" value="100" required></label><button type="button" class="remove-option" aria-label="Seçeneği sil">×</button></div>
+          </div>
+          <button type="button" id="addOption" class="text-button">＋ Paket seçeneği ekle</button>
+          <div class="field-row horizon-row"><label class="grow">Karşılaştırma süresi<select id="horizon"><option value="14">2 hafta</option><option value="28" selected>4 hafta</option><option value="56">8 hafta</option></select></label><label class="grow">Önceliğin<select id="priority"><option value="balanced">Dengeli karar</option><option value="waste">En az israf</option><option value="cost">En düşük harcama</option></select></label></div>
+          <button class="primary-button full-button" type="submit">Gerçek avantajı hesapla <span>→</span></button>
+        </form>
+        <div id="results" class="results" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="screen" id="listScreen">
+        <div class="page-intro"><span class="section-kicker">PLANLI ALIŞVERİŞ</span><h1>Alışveriş<br><em>listem.</em></h1><p>İhtiyacını yaz, markette gereksiz alımı azalt.</p></div>
+        <form id="listForm" class="quick-add"><input id="listInput" maxlength="60" placeholder="Listeye ürün ekle…" aria-label="Ürün adı"><button type="submit" aria-label="Ekle">＋</button></form>
+        <div class="list-meta"><strong>Alınacaklar</strong><span id="listCount">0 ürün</span></div>
+        <ul id="shoppingList" class="shopping-list"><li class="empty-list">Listen henüz boş. İlk ürününü ekle.</li></ul>
+        <button id="clearList" class="text-button clear-button" hidden>Listeyi temizle</button>
+      </section>
+
+      <section class="screen" id="profileScreen">
+        <div class="page-intro"><span class="section-kicker">KİŞİSELLEŞTİRME</span><h1>Senin alışveriş<br><em>alışkanlıkların.</em></h1><p>Bu bilgiler önerilerin daha isabetli olmasına yardımcı olur.</p></div>
+        <div class="profile-card"><div class="profile-avatar">✳</div><div><strong>Kişisel profil</strong><small>Bilgilerin bu cihazda saklanır.</small></div><span class="local-tag">CİHAZDA</span></div>
+        <form id="profileForm" class="form-card compact-form">
+          <label>Haftalık alışveriş sıklığın<select id="shoppingFrequency"><option value="1">Haftada 1</option><option value="2">Haftada 2</option><option value="3">Haftada 3 veya daha fazla</option></select></label>
+          <label>Alışverişte önceliğin<select id="profilePriority"><option value="balanced">Fiyat ve israf dengesi</option><option value="waste">Gıda israfını azaltmak</option><option value="cost">Bütçeyi korumak</option></select></label>
+          <button type="submit" class="primary-button full-button">Tercihlerimi kaydet <span>✓</span></button>
+        </form>
+        <div class="privacy-note"><span>♧</span><p><strong>Gizlilik notu</strong><br>Bu prototipte girdiğin bilgiler sunucuya gönderilmez; tarayıcının yerel depolamasında tutulur.</p></div>
+        <div class="about-note"><strong>İsrafEşik · Araştırma prototipi v0.1</strong><p>Sonuçlar tahmini simülasyondur; gerçek ürünlerin saklama koşulları ambalaj üzerindeki talimatlara göre değişebilir.</p></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Ana gezinme">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>Ana sayfa</small></button>
+      <button class="nav-item" data-tab="analyze"><span>⌕</span><small>Karşılaştır</small></button>
+      <button class="nav-item" data-tab="list"><span>☷</span><small>Listem</small></button>
+      <button class="nav-item" data-tab="profile"><span>◉</span><small>Profil</small></button>
+    </nav>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

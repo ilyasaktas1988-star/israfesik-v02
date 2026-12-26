@@ -1,0 +1,14 @@
+İSRAFEŞİK PWA – KURULUM
+
+ÖNEMLİ:
+- index.html dosyasına doğrudan dokunmak, uygulamayı telefona yüklemez.
+- PWA kurulumu için proje HTTPS destekleyen bir web adresinde yayınlanmalıdır.
+- Yayınlandıktan sonra:
+  Android: Chrome'da siteyi açın > menü > Uygulamayı yükle / Ana ekrana ekle.
+  iPhone: Safari'de siteyi açın > Paylaş > Ana Ekrana Ekle.
+- Sonra ana ekrandaki İsrafEşik simgesine dokunarak uygulama modunda açın.
+- Ana ekrandan değil, tarayıcıdaki sekmeden açarsanız adres çubuğu görünür.
+
+YAYINLAMA:
+ZIP içindeki tüm dosya ve assets klasörünü aynı dizin yapısıyla HTTPS statik hosting alanına yükleyin.
+GitHub Pages, Netlify veya benzeri statik site barındırma kullanılabilir.

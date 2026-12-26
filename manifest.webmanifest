@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "İsrafEşik – Akıllı Alışveriş Asistanı",
+  "short_name": "İsrafEşik",
+  "description": "Birim fiyatı değil, gerçek tasarrufu hesapla.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f7f8f4",
+  "theme_color": "#123b35",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -25,3 +25,12 @@ YÜKLEME
 - Open Food Facts ürün bilgileri kullanıcı tarafından doğrulanmalıdır.
 - Son tüketim tarihi hatırlatmaları uygulama açıkken listede gösterilir; arka planda push bildirimi gönderilmez.
 - Gramaj uyarısı aynı ürün adı, birim ve kullanıcı tarafından girilen miktar/fiyat kayıtlarının karşılaştırılmasına dayanır; kesin hile/gramaj tespiti değildir.
+
+
+YAPAY ZEKÂ ASİSTANI (v0.4)
+- Ana sayfadaki "İsrafEşik yapay zekâ" kartı veya alttaki "Asistan" sekmesiyle sohbet ekranı açılır.
+- Sohbet, https://israfesik-ai.ilyasaktas1988.workers.dev/chat adresine POST isteği gönderir.
+- Cloudflare Worker tarafında Workers AI binding değişkeninin adı AI olmalıdır.
+- Bu sürümde OpenAI API anahtarı kullanılmaz; Cloudflare Workers AI kullanılmaktadır. Cloudflare hesabındaki ücretsiz kullanım sınırları ve model erişimi değişebilir.
+- Sohbeti kullanmak için uygulamanın internet bağlantısı gerekir.
+- Worker CORS ayarı uygulamanın yayınlandığı alan adına izin vermelidir. Mevcut Worker kodundaki Access-Control-Allow-Origin: * ayarı test için çalışır; canlı kullanımda uygulama alan adıyla sınırlandırılması önerilir.

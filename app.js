@@ -83,6 +83,56 @@ const profile=safeGet('israfesik-profile',{frequency:'1',priority:'balanced'});$
 
 // PWA install prompt; iOS users can use Safari Share > Add to Home Screen.
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#installBtn').hidden=false;});$('#installBtn').addEventListener('click',async()=>{if(!installPrompt){toast('Tarayıcı menüsünden Ana Ekrana Ekle’yi seç.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#installBtn').hidden=true;});
+
+// İsrafEşik AI assistant via the user's Cloudflare Worker endpoint.
+const AI_WORKER_URL = 'https://israfesik-ai.ilyasaktas1988.workers.dev/chat';
+const chatForm = $('#chatForm');
+chatForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $('#chatInput');
+  const send = $('#chatSend');
+  const messages = $('#chatMessages');
+  const message = input.value.trim();
+  if (!message) return;
+  const userBubble = document.createElement('div');
+  userBubble.className = 'chat-bubble user';
+  userBubble.textContent = message;
+  messages.append(userBubble);
+  input.value = '';
+  send.disabled = true;
+  send.textContent = 'Yanıt hazırlanıyor…';
+  const waiting = document.createElement('div');
+  waiting.className = 'chat-bubble assistant typing';
+  waiting.textContent = 'Düşünüyorum…';
+  messages.append(waiting);
+  messages.scrollTop = messages.scrollHeight;
+  try {
+    const response = await fetch(AI_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+    const data = await response.json();
+    waiting.remove();
+    if (!response.ok || data.error) throw new Error(data.error || 'Yanıt alınamadı.');
+    const answer = document.createElement('div');
+    answer.className = 'chat-bubble assistant';
+    answer.textContent = data.answer || 'Şu anda yanıt oluşturamadım. Lütfen tekrar dene.';
+    messages.append(answer);
+  } catch (error) {
+    waiting.remove();
+    const fail = document.createElement('div');
+    fail.className = 'chat-bubble assistant error';
+    fail.textContent = 'Asistana şu anda ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene. (' + error.message + ')';
+    messages.append(fail);
+  } finally {
+    send.disabled = false;
+    send.innerHTML = 'Gönder <span>➤</span>';
+    messages.scrollTop = messages.scrollHeight;
+    input.focus();
+  }
+});
+
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 
 

@@ -28,3 +28,17 @@
 .method-note{font-size:11px;line-height:1.6;color:var(--muted);margin:12px 0}
 .grow{flex:1}
 @media(max-width:380px){.nav-item{flex-basis:58px;min-width:58px}.nav-item small{font-size:8px}}
+
+/* AI chat screen */
+.ai-home-card{width:100%;margin-top:11px;min-height:112px}
+.chat-disclaimer{font-size:10px;line-height:1.5;color:#6f8177;background:#edf4ee;border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.chat-messages{display:flex;flex-direction:column;gap:10px;max-height:48dvh;overflow:auto;padding:3px 1px 12px}
+.chat-bubble{max-width:91%;padding:13px 14px;border-radius:15px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-bubble.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);border-top-left-radius:5px}
+.chat-bubble.user{align-self:flex-end;background:#dff0e6;color:#174a38;border-top-right-radius:5px}
+.chat-bubble.error{background:#fff3ed;color:#8d4c36}
+.chat-form{display:grid;gap:9px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+.chat-form textarea{width:100%;resize:vertical;min-height:58px;border:1px solid #e4eae5;border-radius:10px;padding:11px;background:#fbfcfa;color:var(--ink);font:12px system-ui,sans-serif;outline:none}
+.chat-form textarea:focus{border-color:#7fb49a;box-shadow:0 0 0 3px #e6f3eb}
+.chat-form .primary-button{width:100%}
+.chat-form button:disabled{opacity:.65;cursor:wait}

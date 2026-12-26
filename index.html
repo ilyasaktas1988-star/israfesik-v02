@@ -39,6 +39,7 @@
           <button class="action-card" data-go="analyze"><span class="action-icon mint">⌕</span><strong>Ürün karşılaştır</strong><small>Paketleri ve fiyatları analiz et</small><span class="card-arrow">↗</span></button>
           <button class="action-card" data-go="list"><span class="action-icon peach">＋</span><strong>Alışveriş listem</strong><small>İhtiyacını planla, fazlasını alma</small><span class="card-arrow">↗</span></button>
         </div>
+        <button class="action-card ai-home-card" data-go="assistant"><span class="action-icon mint">✦</span><strong>İsrafEşik yapay zekâ</strong><small>Alışveriş, bütçe ve gıda israfı hakkında soru sor</small><span class="card-arrow">↗</span></button>
         <div class="insight-card"><div class="insight-icon">✦</div><div><strong>İsrafEşik nasıl karar verir?</strong><p>Birim fiyatı; tüketim hızın ve ürünün açıldıktan sonra dayanma süresiyle birlikte değerlendirir.</p></div></div>
         <div class="disclaimer">Bu sürüm bir araştırma prototipidir. Öneriler, girdiğin bilgilere ve model varsayımlarına dayanır.</div>
       </section>
@@ -131,6 +132,14 @@
         <div id="shrinkflationList" class="data-list"></div>
       </section>
 
+      <section class="screen" id="assistantScreen">
+        <div class="page-intro"><span class="section-kicker">ÜCRETSİZ YAPAY ZEKÂ DESTEĞİ</span><h1>İsrafEşik<br><em>asistanın.</em></h1><p>Alışveriş planı, ürün saklama, bütçe ve gıda israfını azaltma konularında soru sor.</p></div>
+        <div class="chat-disclaimer">Yanıtlar Cloudflare Workers AI üzerinden oluşturulur. Fiyat veya stok bilgisi verilmedikçe canlı market verisi değildir.</div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant"><strong>Merhaba!</strong> Ben İsrafEşik asistanıyım. Alışverişini planlamana ve gıda israfını azaltmana yardımcı olabilirim. Ne öğrenmek istersin?</div></div>
+        <form id="chatForm" class="chat-form"><textarea id="chatInput" rows="2" maxlength="2000" placeholder="Örn. 1 kg yoğurt almak mı, iki küçük paket almak mı daha mantıklı?" required></textarea><button id="chatSend" type="submit" class="primary-button">Gönder <span>➤</span></button></form>
+        <p class="method-note">Kişisel bilgilerini veya hassas bilgilerini yazma. Sohbet geçmişi bu prototipte cihazında saklanmaz.</p>
+      </section>
+
       <section class="screen" id="profileScreen">
         <div class="page-intro"><span class="section-kicker">KİŞİSELLEŞTİRME</span><h1>Senin alışveriş<br><em>alışkanlıkların.</em></h1><p>Bu bilgiler önerilerin daha isabetli olmasına yardımcı olur.</p></div>
         <div class="profile-card"><div class="profile-avatar">✳</div><div><strong>Kişisel profil</strong><small>Bilgilerin bu cihazda saklanır.</small></div><span class="local-tag">CİHAZDA</span></div>
@@ -152,6 +161,7 @@
       <button class="nav-item" data-tab="price"><span>₺</span><small>Fiyat</small></button>
       <button class="nav-item" data-tab="pantry"><span>▤</span><small>Kiler</small></button>
       <button class="nav-item" data-tab="report"><span>▥</span><small>Rapor</small></button>
+      <button class="nav-item" data-tab="assistant"><span>✦</span><small>Asistan</small></button>
       <button class="nav-item" data-tab="profile"><span>◉</span><small>Profil</small></button>
     </nav>
     <div id="toast" class="toast" role="status"></div>

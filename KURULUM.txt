@@ -1,14 +1,27 @@
-İSRAFEŞİK PWA – KURULUM
+İSRAFEŞİK v0.3 — GÜNCELLENMİŞ PWA
 
-ÖNEMLİ:
-- index.html dosyasına doğrudan dokunmak, uygulamayı telefona yüklemez.
-- PWA kurulumu için proje HTTPS destekleyen bir web adresinde yayınlanmalıdır.
-- Yayınlandıktan sonra:
-  Android: Chrome'da siteyi açın > menü > Uygulamayı yükle / Ana ekrana ekle.
-  iPhone: Safari'de siteyi açın > Paylaş > Ana Ekrana Ekle.
-- Sonra ana ekrandaki İsrafEşik simgesine dokunarak uygulama modunda açın.
-- Ana ekrandan değil, tarayıcıdaki sekmeden açarsanız adres çubuğu görünür.
+YÜKLEME
+1. ZIP dosyasını bilgisayarınızda açın.
+2. İçindeki dosya ve assets klasörünü GitHub'daki israfesik-v02 deposunun kök dizinine yükleyin.
+3. Eski dosyalarla aynı isimde olanları güncelleyin; assets klasörünün içeriğini koruyun.
+4. Commit changes yapın. GitHub Pages main / (root) üzerinden yayınlanmalıdır.
+5. Yayınlandıktan sonra uygulamayı sert yenileyin. PWA önbelleği yeni sürüm koduyla yenilenir.
 
-YAYINLAMA:
-ZIP içindeki tüm dosya ve assets klasörünü aynı dizin yapısıyla HTTPS statik hosting alanına yükleyin.
-GitHub Pages, Netlify veya benzeri statik site barındırma kullanılabilir.
+ÖZELLİKLER
+- Önceki paket tüketimi / israf karşılaştırma simülasyonu korunmuştur.
+- Barkod: Destekleyen tarayıcılarda kamera taraması; tüm tarayıcılarda barkod numarasıyla arama.
+- Ürün kataloğu: Open Food Facts API. Katalog kapsamı ve ürün görseli garantili değildir.
+- Fiyat defteri: A101, BİM, ŞOK, Migros, CarrefourSA ve Diğer için kullanıcı tarafından girilen fiyatlar.
+- Fiyat geçmişi ve basit grafik.
+- Kiler / son tüketim tarihi listesi.
+- Aile listesi için aynı cihazda liste sahibi seçimi.
+- Bütçe raporu ve kayıtlı gramaj/birim fiyat değişim sinyali.
+
+ÖNEMLİ SINIRLAR
+- Marketlerin canlı fiyat sistemlerine doğrudan bağlanılmamıştır. Fiyatlar kullanıcı girişi olup canlı fiyat değildir.
+- Aile listesi bu cihazın tarayıcı depolamasında tutulur; farklı cihazlar arasında eşitlenmez.
+- Veriler tarayıcı localStorage alanında saklanır. Tarayıcı verisini silmek kayıtları silebilir.
+- Kamera erişimi HTTPS gerektirir. Otomatik tarama BarcodeDetector destekleyen tarayıcılarda çalışır; iOS Safari'de barkod numarası elle girilebilir.
+- Open Food Facts ürün bilgileri kullanıcı tarafından doğrulanmalıdır.
+- Son tüketim tarihi hatırlatmaları uygulama açıkken listede gösterilir; arka planda push bildirimi gönderilmez.
+- Gramaj uyarısı aynı ürün adı, birim ve kullanıcı tarafından girilen miktar/fiyat kayıtlarının karşılaştırılmasına dayanır; kesin hile/gramaj tespiti değildir.

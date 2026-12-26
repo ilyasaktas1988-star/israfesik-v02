@@ -81,6 +81,56 @@
         <button id="clearList" class="text-button clear-button" hidden>Listeyi temizle</button>
       </section>
 
+
+      <section class="screen" id="productScreen">
+        <div class="page-intro"><span class="section-kicker">ÜRÜN TANIMA</span><h1>Barkodla<br><em>ürünü bul.</em></h1><p>Kamerayla tara veya barkod numarasını elle gir. Ürün kataloğu Open Food Facts üzerinden aranır.</p></div>
+        <div class="form-card">
+          <video id="barcodeVideo" class="scanner-video" playsinline hidden></video>
+          <div class="field-row"><button type="button" id="startScan" class="primary-button grow">Kamerayı aç <span>▣</span></button><button type="button" id="stopScan" class="secondary-button">Durdur</button></div>
+          <label>Barkod numarası<input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Örn. 869..."></label>
+          <button type="button" id="lookupBarcode" class="primary-button full-button">Ürünü sorgula <span>→</span></button>
+          <p class="method-note">Kamera desteği tarayıcıya göre değişir. iPhone Safari'de kamera barkod algılama desteklenmiyorsa barkod numarasını elle girebilirsin. Ürün kataloğu eksik veya hatalı olabilir.</p>
+          <div id="productResult" class="product-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="priceScreen">
+        <div class="page-intro"><span class="section-kicker">MARKET FİYATLARI</span><h1>Fiyatı kaydet,<br><em>değişimi izle.</em></h1><p>Market fiyatlarını şimdilik sen giriyorsun. Bu kayıtlar canlı market verisi değildir.</p></div>
+        <form id="priceForm" class="form-card">
+          <label>Ürün adı<input id="priceProduct" required maxlength="60" placeholder="Örn. Süt 1 L"></label>
+          <div class="field-row"><label class="grow">Market<select id="priceStore"><option>A101</option><option>BİM</option><option>ŞOK</option><option>Migros</option><option>CarrefourSA</option><option>Diğer</option></select></label><label class="grow">Fiyat (₺)<input id="priceValue" type="number" min="0.01" step="0.01" required></label></div>
+          <div class="field-row"><label class="grow">Net miktar (g/ml/adet)<input id="priceQty" type="number" min="0.01" step="0.01" placeholder="Örn. 1000"></label><label class="grow">Birim<select id="priceUnit"><option>g</option><option>ml</option><option>adet</option></select></label></div>
+          <button class="primary-button full-button" type="submit">Fiyatı kaydet <span>＋</span></button>
+        </form>
+        <div class="section-heading"><div><span class="section-kicker">KAYITLAR</span><h2>Fiyat geçmişi</h2></div></div>
+        <div id="priceHistory" class="data-list"></div>
+        <div class="section-heading"><div><span class="section-kicker">GÖRSELLEŞTİRME</span><h2>Fiyat değişimi</h2></div></div>
+        <div id="priceChart" class="chart-card"><p class="empty-list">Grafik için fiyat kaydı ekle.</p></div>
+        <div class="privacy-note"><span>ⓘ</span><p><strong>Fiyat verisi hakkında</strong><br>Bu sürüm A101, BİM, ŞOK, Migros ve CarrefourSA sistemlerinden otomatik fiyat çekmez. Her kayıt kullanıcı tarafından girilir ve tarihçede saklanır.</p></div>
+      </section>
+
+      <section class="screen" id="pantryScreen">
+        <div class="page-intro"><span class="section-kicker">EVDEKİ STOK</span><h1>Kilerin<br><em>kontrol altında.</em></h1><p>Son kullanma tarihlerini takip et, önce tüketmen gerekenleri gör.</p></div>
+        <form id="pantryForm" class="form-card">
+          <label>Ürün adı<input id="pantryName" required maxlength="60" placeholder="Örn. Yoğurt"></label>
+          <div class="field-row"><label class="grow">Miktar<input id="pantryQty" placeholder="Örn. 1 kg"></label><label class="grow">Son tüketim tarihi<input id="pantryDate" type="date" required></label></div>
+          <button class="primary-button full-button" type="submit">Kilere ekle <span>＋</span></button>
+        </form>
+        <div id="pantryList" class="data-list"></div>
+      </section>
+
+      <section class="screen" id="reportScreen">
+        <div class="page-intro"><span class="section-kicker">BÜTÇE VE TASARRUF</span><h1>Alışverişinin<br><em>özeti.</em></h1><p>Kaydettiğin fiyatlardan ve karşılaştırma simülasyonlarından özet oluştur.</p></div>
+        <form id="budgetForm" class="form-card compact-form">
+          <label>Aylık alışveriş bütçen (₺)<input id="monthlyBudget" type="number" min="0" step="1" placeholder="Örn. 10000"></label>
+          <button class="primary-button full-button" type="submit">Bütçeyi kaydet <span>✓</span></button>
+        </form>
+        <div id="reportSummary" class="metric-grid"></div>
+        <div class="section-heading"><div><span class="section-kicker">GRAMAJ TAKİBİ</span><h2>Gizli zam kontrolü</h2></div></div>
+        <p class="method-note">Aynı ürün için farklı tarihlerde kaydettiğin miktar ve fiyatları karşılaştır. Miktar azalırken birim fiyat artarsa küçülen ambalaj / gizli zam uyarısı verir. Ürün eşleşmesi kullanıcı girişine dayanır.</p>
+        <div id="shrinkflationList" class="data-list"></div>
+      </section>
+
       <section class="screen" id="profileScreen">
         <div class="page-intro"><span class="section-kicker">KİŞİSELLEŞTİRME</span><h1>Senin alışveriş<br><em>alışkanlıkların.</em></h1><p>Bu bilgiler önerilerin daha isabetli olmasına yardımcı olur.</p></div>
         <div class="profile-card"><div class="profile-avatar">✳</div><div><strong>Kişisel profil</strong><small>Bilgilerin bu cihazda saklanır.</small></div><span class="local-tag">CİHAZDA</span></div>
@@ -98,6 +148,10 @@
       <button class="nav-item active" data-tab="home"><span>⌂</span><small>Ana sayfa</small></button>
       <button class="nav-item" data-tab="analyze"><span>⌕</span><small>Karşılaştır</small></button>
       <button class="nav-item" data-tab="list"><span>☷</span><small>Listem</small></button>
+      <button class="nav-item" data-tab="product"><span>▣</span><small>Barkod</small></button>
+      <button class="nav-item" data-tab="price"><span>₺</span><small>Fiyat</small></button>
+      <button class="nav-item" data-tab="pantry"><span>▤</span><small>Kiler</small></button>
+      <button class="nav-item" data-tab="report"><span>▥</span><small>Rapor</small></button>
       <button class="nav-item" data-tab="profile"><span>◉</span><small>Profil</small></button>
     </nav>
     <div id="toast" class="toast" role="status"></div>

@@ -42,3 +42,19 @@
 .chat-form textarea:focus{border-color:#7fb49a;box-shadow:0 0 0 3px #e6f3eb}
 .chat-form .primary-button{width:100%}
 .chat-form button:disabled{opacity:.65;cursor:wait}
+
+
+/* Research module */
+.research-card{margin:14px 0}.research-card form{display:grid;gap:12px}.research-card .form-section-title{margin-bottom:16px}.research-result{background:#edf6f1;border:1px solid #cfe5d9;border-radius:14px;padding:14px;margin-top:14px;color:#173f36;line-height:1.55}.research-result p{margin:8px 0}.research-card .method-note{line-height:1.55}.research-card .field-row{gap:10px}.research-card input,.research-card select{min-width:0}.bottom-nav{overflow-x:auto;justify-content:flex-start}.bottom-nav .nav-item{flex:0 0 auto;min-width:64px}
+
+
+/* v0.6 — market price research helper and transparent manual fallback */
+.price-research-card{margin:0 0 12px}
+.price-entry-card{margin-top:0}
+.price-research-results{display:grid;gap:8px;margin-top:10px}
+.price-result-heading{font-size:11px;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.price-result-heading small{font-size:9px;font-weight:500;color:var(--muted)}
+.price-result-row{padding:11px 12px;background:#f8faf7;border:1px solid #edf0eb;border-radius:12px}
+.price-result-row strong{display:block;font-size:11px}
+.price-result-row small{display:block;color:var(--muted);font-size:9px;line-height:1.5;margin-top:4px}
+.price-research-card .method-note{margin-bottom:4px}

@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123b35">
   <meta name="description" content="İsrafEşik: Birim fiyatı değil, gerçek tasarrufu hesapla.">
-  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="İsrafEşik">\n  <meta name="application-name" content="İsrafEşik">
+  <meta name="apple-mobile-web-app-title" content="İsrafEşik">
+  <meta name="application-name" content="İsrafEşik">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -96,8 +98,16 @@
       </section>
 
       <section class="screen" id="priceScreen">
-        <div class="page-intro"><span class="section-kicker">MARKET FİYATLARI</span><h1>Fiyatı kaydet,<br><em>değişimi izle.</em></h1><p>Market fiyatlarını şimdilik sen giriyorsun. Bu kayıtlar canlı market verisi değildir.</p></div>
-        <form id="priceForm" class="form-card">
+        <div class="page-intro"><span class="section-kicker">MARKET FİYATLARI</span><h1>Fiyatı araştır,<br><em>gerçek tasarrufu bul.</em></h1><p>Önce resmî fiyat karşılaştırma kaynağında ara. Bulduğun fiyatı kaydet; sonuç bulamazsan manuel giriş yap.</p></div>
+        <div class="form-card price-research-card">
+          <div class="form-section-title"><span>01</span><div><strong>Ürünü araştır</strong><small>Resmî fiyat karşılaştırma platformunu aç</small></div></div>
+          <label>Ürün adı veya marka<input id="priceSearchQuery" maxlength="100" placeholder="Örn. 1 L tam yağlı süt"></label>
+          <button type="button" id="openMarketSource" class="primary-button full-button">Market Fiyatı'nda ara <span>↗</span></button>
+          <p class="method-note">Arama, resmî platformda açılır. Ürünü ve şube fiyatını orada kontrol et; bu sürüm platformdan fiyatları otomatik içeri aktardığını iddia etmez.</p>
+          <div id="priceResearchResults" class="price-research-results" aria-live="polite"><p class="empty-list">Kaydettiğin fiyatlar ürün adına göre burada da aranabilir.</p></div>
+        </div>
+        <form id="priceForm" class="form-card price-entry-card">
+          <div class="form-section-title"><span>02</span><div><strong>Fiyatı kaydet</strong><small>Otomatik araştırmada bulamazsan manuel ekle</small></div></div>
           <label>Ürün adı<input id="priceProduct" required maxlength="60" placeholder="Örn. Süt 1 L"></label>
           <div class="field-row"><label class="grow">Market<select id="priceStore"><option>A101</option><option>BİM</option><option>ŞOK</option><option>Migros</option><option>CarrefourSA</option><option>Diğer</option></select></label><label class="grow">Fiyat (₺)<input id="priceValue" type="number" min="0.01" step="0.01" required></label></div>
           <div class="field-row"><label class="grow">Net miktar (g/ml/adet)<input id="priceQty" type="number" min="0.01" step="0.01" placeholder="Örn. 1000"></label><label class="grow">Birim<select id="priceUnit"><option>g</option><option>ml</option><option>adet</option></select></label></div>
@@ -107,7 +117,7 @@
         <div id="priceHistory" class="data-list"></div>
         <div class="section-heading"><div><span class="section-kicker">GÖRSELLEŞTİRME</span><h2>Fiyat değişimi</h2></div></div>
         <div id="priceChart" class="chart-card"><p class="empty-list">Grafik için fiyat kaydı ekle.</p></div>
-        <div class="privacy-note"><span>ⓘ</span><p><strong>Fiyat verisi hakkında</strong><br>Bu sürüm A101, BİM, ŞOK, Migros ve CarrefourSA sistemlerinden otomatik fiyat çekmez. Her kayıt kullanıcı tarafından girilir ve tarihçede saklanır.</p></div>
+        <div class="privacy-note"><span>ⓘ</span><p><strong>Fiyat verisi hakkında</strong><br>Market Fiyatı platformu A101, BİM, CarrefourSA, Hakmar, Migros, Tarım Kredi ve ŞOK verilerini yayımlar. İsrafEşik bu sürümde kaynağı açıp aramayı kolaylaştırır; fiyatı otomatik içeri aktarma bağlantısı henüz yoktur. Manuel kayıtlar ayrı etiketlenir.</p></div>
       </section>
 
       <section class="screen" id="pantryScreen">
@@ -140,6 +150,74 @@
         <p class="method-note">Kişisel bilgilerini veya hassas bilgilerini yazma. Sohbet geçmişi bu prototipte cihazında saklanmaz.</p>
       </section>
 
+
+      <section class="screen" id="researchScreen">
+        <div class="page-intro"><span class="section-kicker">TÜBİTAK 2204-A · ARAŞTIRMA MODÜLÜ</span><h1>Hane verisiyle<br><em>israfı ölç.</em></h1><p>Altı haneli pilot çalışma için stok, tüketim, atık ve alışveriş kayıtları. Bu modül araştırma verilerini bu tarayıcıda saklar.</p></div>
+        <div class="privacy-note"><span>ⓘ</span><p><strong>Veri güvenliği ve sınır</strong><br>Bu ilk sürüm çevrimdışı/yerel prototiptir. Veriler yalnızca bu tarayıcıdaki depoda tutulur; sunucuya aktarılmaz. Tarayıcı verilerini temizlemek kayıtları silebilir. Katılımcı adları yerine H01–H06 kodlarını kullan. Gerçek saha çalışmasından önce güvenli yedekleme, erişim kontrolü ve gerekli izin/onamlar tamamlanmalıdır.</p></div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>01</span><div><strong>Araştırma oturumu</strong><small>Hane ve dönem seçimi</small></div></div>
+          <div class="field-row"><label class="grow">Hane kodu<select id="rHouse"><option>H01</option><option>H02</option><option>H03</option><option>H04</option><option>H05</option><option>H06</option></select></label><label class="grow">Çalışma dönemi<select id="rPhase"><option value="baseline">Başlangıç (normal davranış)</option><option value="intervention">Müdahale (DİAE açık)</option></select></label></div>
+          <p class="method-note">Aynı altı hane önce başlangıç, sonra müdahale döneminde izlenir. Bu küçük pilot örneklem genellenebilir sonuç iddiası için yeterli değildir.</p>
+        </div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>02</span><div><strong>Günlük tüketim ve stok</strong><small>Ürün bazında stok mutabakatı</small></div></div>
+          <form id="rDailyForm">
+            <label>Kayıt tarihi<input id="rDailyDate" type="date" required></label>
+            <label>Ürün adı<input id="rDailyProduct" maxlength="60" required placeholder="Örn. Yoğurt"></label>
+            <div class="field-row"><label class="grow">Ürün grubu<select id="rDailyCategory"><option>Süt ve süt ürünleri</option><option>Sebze ve meyveler</option><option>Temel gıda ürünleri</option><option>Et ve tavuk ürünleri</option><option>Ekmek ve unlu mamuller</option></select></label><label class="grow">Birim<select id="rDailyUnit"><option value="g">g</option><option value="ml">ml</option><option value="adet">adet</option></select></label></div>
+            <div class="field-row"><label class="grow">Gün başı stok (S₀)<input id="rS0" type="number" min="0" step="0.01" required></label><label class="grow">Gün içi giriş / alışveriş (I)<input id="rIn" type="number" min="0" step="0.01" value="0" required></label></div>
+            <div class="field-row"><label class="grow">Gün sonu stok (S₁)<input id="rS1" type="number" min="0" step="0.01" required></label><label class="grow">Atık miktarı (W)<input id="rWaste" type="number" min="0" step="0.01" value="0" required></label></div>
+            <div class="field-row"><label class="grow">Diğer çıkış (O)<input id="rOut" type="number" min="0" step="0.01" value="0" required></label><label class="grow">Diğer giriş (R)<input id="rOtherIn" type="number" min="0" step="0.01" value="0" required></label></div>
+            <label>Not / kayıt açıklaması<input id="rDailyNote" maxlength="180" placeholder="Varsa açıklama"></label>
+            <button class="primary-button full-button" type="submit">Tüketim kaydını ekle <span>＋</span></button>
+          </form>
+          <p class="method-note">Tüketim hesabı: C = S₀ + I − S₁ − W − O + R. Tüm miktarlar aynı birimde olmalıdır. Negatif sonuç sıfıra çevrilmez; kayıt kontrol için işaretlenir.</p>
+        </div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>03</span><div><strong>Gıda atığı tartımı</strong><small>Dijital terazi · gram</small></div></div>
+          <form id="rWasteForm">
+            <label>Tartım tarihi<input id="rWasteDate" type="date" required></label>
+            <div class="field-row"><label class="grow">Ürün adı<input id="rWasteProduct" required maxlength="60"></label><label class="grow">Ürün grubu<select id="rWasteCategory"><option>Süt ve süt ürünleri</option><option>Sebze ve meyveler</option><option>Temel gıda ürünleri</option><option>Et ve tavuk ürünleri</option><option>Ekmek ve unlu mamuller</option></select></label></div>
+            <div class="field-row"><label class="grow">Yenilebilir atık (g)<input id="rEdible" type="number" min="0" step="0.1" required></label><label class="grow">Yenilemeyen kısım (g)<input id="rInedible" type="number" min="0" step="0.1" value="0" required></label></div>
+            <label>Atık nedeni<select id="rWasteReason"><option>Bozulma</option><option>Son tarih nedeniyle</option><option>Fazla hazırlanma / pişirme</option><option>Tabak artığı</option><option>Depolama hatası</option><option>Diğer / bilinmiyor</option></select></label>
+            <label>Terazi / dara notu<input id="rScaleNote" maxlength="160" placeholder="Örn. kap dara alındı; dijital terazi"></label>
+            <button class="primary-button full-button" type="submit">Tartım kaydını ekle <span>＋</span></button>
+          </form>
+          <p class="method-note">Birincil sonuç ölçütü yenilebilir atıktır. Kabuk, kemik gibi yenilemeyen kısımlar ayrı tutulur. Güvenli olmayan yiyeceği tüketmeyin.</p>
+        </div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>04</span><div><strong>Alışveriş / fiş kaydı</strong><small>Her alışverişten sonra</small></div></div>
+          <form id="rShopForm">
+            <label>Alışveriş tarihi<input id="rShopDate" type="date" required></label>
+            <div class="field-row"><label class="grow">Ürün adı<input id="rShopProduct" required maxlength="60"></label><label class="grow">Ürün grubu<select id="rShopCategory"><option>Süt ve süt ürünleri</option><option>Sebze ve meyveler</option><option>Temel gıda ürünleri</option><option>Et ve tavuk ürünleri</option><option>Ekmek ve unlu mamuller</option></select></label></div>
+            <div class="field-row"><label class="grow">Miktar<input id="rShopQty" type="number" min="0.01" step="0.01" required></label><label class="grow">Birim<select id="rShopUnit"><option value="g">g</option><option value="ml">ml</option><option value="adet">adet</option></select></label></div>
+            <label>Ödenen tutar (₺)<input id="rShopPrice" type="number" min="0" step="0.01"></label>
+            <label>Fiş / not kodu (kişisel veri içermesin)<input id="rReceiptNote" maxlength="100" placeholder="Örn. F-001"></label>
+            <button class="primary-button full-button" type="submit">Alışveriş kaydını ekle <span>＋</span></button>
+          </form>
+          <p class="method-note">Fişte ad, telefon, kart veya müşteri numarası gibi kişisel verileri kaydetme. Araştırmacı kayıtları haftalık kontrol eder.</p>
+        </div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>05</span><div><strong>DİAE karar hesaplayıcısı</strong><small>Dinamik İhtiyaç ve Alışveriş Eşiği</small></div></div>
+          <form id="rDiaeForm">
+            <label>Ürün adı<input id="dProduct" required maxlength="60" placeholder="Örn. Yoğurt"></label>
+            <div class="field-row"><label class="grow">Mevcut kullanılabilir stok (S)<input id="dStock" type="number" min="0" step="0.01" required></label><label class="grow">Sonraki alışverişe gün (D)<input id="dDays" type="number" min="1" max="60" step="1" value="7" required></label></div>
+            <div class="field-row"><label class="grow">Güvenlik katsayısı (k)<input id="dK" type="number" min="0" max="3" step="0.1" value="1"></label><label class="grow">Ambalaj miktarı<input id="dPack" type="number" min="0" step="0.01" placeholder="Örn. 1000"></label></div>
+            <label>Birim<select id="dUnit"><option value="g">g</option><option value="ml">ml</option><option value="adet">adet</option></select></label>
+            <button class="primary-button full-button" type="submit">DİAE ihtiyacını hesapla <span>→</span></button>
+          </form>
+          <div id="rDiaeResult" class="research-result" aria-live="polite">Karar için aynı ürün ve birimde yeterli günlük tüketim kaydı gerekir.</div>
+          <p class="method-note">T = günlük ortalama tüketim; σ = örnek standart sapma; G = k × σ × √D; B = T × D + G; Q = max(0, B − S). Yetersiz geçmişte öneri üretilmez. Bu katsayı başlangıç parametresidir; pilot verilerle değerlendirilmelidir.</p>
+        </div>
+        <div class="form-card research-card">
+          <div class="form-section-title"><span>06</span><div><strong>Araştırma kayıtları ve dışa aktarma</strong><small>Bu cihazdaki kayıtların özeti</small></div></div>
+          <div id="rResearchSummary" class="metric-grid"></div>
+          <div class="field-row"><button type="button" id="rExportCsv" class="secondary-button grow">CSV kayıtlarını indir</button><button type="button" id="rBackupJson" class="secondary-button grow">JSON yedeği indir</button></div>
+          <div id="rRecordList" class="data-list"></div>
+          <p class="method-note">Kayıt eksikse sıfır kabul edilmez. Bu sürümde veriler yalnızca bu cihazda bulunur; altı hanenin farklı cihazlardan eş zamanlı veri girişi ve güvenli merkezî veri tabanı henüz yoktur.</p>
+        </div>
+      </section>
+
       <section class="screen" id="profileScreen">
         <div class="page-intro"><span class="section-kicker">KİŞİSELLEŞTİRME</span><h1>Senin alışveriş<br><em>alışkanlıkların.</em></h1><p>Bu bilgiler önerilerin daha isabetli olmasına yardımcı olur.</p></div>
         <div class="profile-card"><div class="profile-avatar">✳</div><div><strong>Kişisel profil</strong><small>Bilgilerin bu cihazda saklanır.</small></div><span class="local-tag">CİHAZDA</span></div>
@@ -162,10 +240,12 @@
       <button class="nav-item" data-tab="pantry"><span>▤</span><small>Kiler</small></button>
       <button class="nav-item" data-tab="report"><span>▥</span><small>Rapor</small></button>
       <button class="nav-item" data-tab="assistant"><span>✦</span><small>Asistan</small></button>
+      <button class="nav-item" data-tab="research"><span>⌁</span><small>Araştırma</small></button>
       <button class="nav-item" data-tab="profile"><span>◉</span><small>Profil</small></button>
     </nav>
     <div id="toast" class="toast" role="status"></div>
   </div>
+  <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
   <script src="app.js"></script>
 </body>
 </html>

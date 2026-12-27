@@ -1,4 +1,4 @@
-İSRAFEŞİK v0.3 — GÜNCELLENMİŞ PWA
+İSRAFEŞİK v0.5 — GELİŞTİRİLMİŞ BARKOD TARAMA
 
 YÜKLEME
 1. ZIP dosyasını bilgisayarınızda açın.
@@ -9,7 +9,7 @@ YÜKLEME
 
 ÖZELLİKLER
 - Önceki paket tüketimi / israf karşılaştırma simülasyonu korunmuştur.
-- Barkod: Destekleyen tarayıcılarda kamera taraması; tüm tarayıcılarda barkod numarasıyla arama.
+- Barkod: Önce yerel BarcodeDetector, desteklenmiyorsa ZXing tarayıcı kütüphanesiyle kamera taraması; barkod numarasıyla manuel arama da korunur.
 - Ürün kataloğu: Open Food Facts API. Katalog kapsamı ve ürün görseli garantili değildir.
 - Fiyat defteri: A101, BİM, ŞOK, Migros, CarrefourSA ve Diğer için kullanıcı tarafından girilen fiyatlar.
 - Fiyat geçmişi ve basit grafik.
@@ -21,7 +21,7 @@ YÜKLEME
 - Marketlerin canlı fiyat sistemlerine doğrudan bağlanılmamıştır. Fiyatlar kullanıcı girişi olup canlı fiyat değildir.
 - Aile listesi bu cihazın tarayıcı depolamasında tutulur; farklı cihazlar arasında eşitlenmez.
 - Veriler tarayıcı localStorage alanında saklanır. Tarayıcı verisini silmek kayıtları silebilir.
-- Kamera erişimi HTTPS gerektirir. Otomatik tarama BarcodeDetector destekleyen tarayıcılarda çalışır; iOS Safari'de barkod numarası elle girilebilir.
+- Kamera erişimi HTTPS ve tarayıcı kamera izni gerektirir. BarcodeDetector bulunmayan tarayıcılarda ZXing yedek tarayıcısı kullanılır. ZXing dosyası CDN üzerinden yüklenir; ilk kullanımda internet bağlantısı gerekir. Bilgisayarda fiziksel kamera bulunmalı ve başka uygulama kamerayı kilitlememelidir.
 - Open Food Facts ürün bilgileri kullanıcı tarafından doğrulanmalıdır.
 - Son tüketim tarihi hatırlatmaları uygulama açıkken listede gösterilir; arka planda push bildirimi gönderilmez.
 - Gramaj uyarısı aynı ürün adı, birim ve kullanıcı tarafından girilen miktar/fiyat kayıtlarının karşılaştırılmasına dayanır; kesin hile/gramaj tespiti değildir.
@@ -34,3 +34,87 @@ YAPAY ZEKÂ ASİSTANI (v0.4)
 - Bu sürümde OpenAI API anahtarı kullanılmaz; Cloudflare Workers AI kullanılmaktadır. Cloudflare hesabındaki ücretsiz kullanım sınırları ve model erişimi değişebilir.
 - Sohbeti kullanmak için uygulamanın internet bağlantısı gerekir.
 - Worker CORS ayarı uygulamanın yayınlandığı alan adına izin vermelidir. Mevcut Worker kodundaki Access-Control-Allow-Origin: * ayarı test için çalışır; canlı kullanımda uygulama alan adıyla sınırlandırılması önerilir.
+
+
+BARKOD TARAMA TESTİ (BİLGİSAYAR)
+1. Güncellenen dosyaları GitHub deposunun kök dizinine yükleyip Commit changes yapın.
+2. GitHub Pages dağıtımının tamamlanmasını bekleyin.
+3. Siteyi Chrome veya Edge'de açın ve Ctrl+Shift+R ile sert yenileyin.
+4. Barkod sekmesinde Kamerayı aç düğmesine basın; tarayıcı sorarsa Kamera için İzin ver'i seçin.
+5. Barkodu kameraya 10–20 cm mesafede, net ve iyi ışıkta tutun.
+6. Kamera izni daha önce engellendiyse adres çubuğundaki site ayarlarından Kamera > İzin ver seçin.
+
+Not: Bilgisayarda kamera yoksa, kamera başka bir uygulama tarafından kullanılıyorsa veya işletim sistemi kamera iznini kapattıysa tarama çalışmaz. Manuel barkod girişi her zaman kullanılabilir.
+
+============================================================
+ARAŞTIRMA MODÜLÜ v1 — TÜBİTAK 2204-A PİLOT ÇALIŞMASI
+============================================================
+
+Bu sürümde Araştırma sekmesi eklendi. H01-H06 hane kodlarıyla:
+- Başlangıç / müdahale dönemi seçimi
+- Günlük stok ve tüketim mutabakatı
+- Dijital terazi ile yenilebilir / yenilemeyen atık tartımı
+- Fişe dayalı alışveriş miktarı ve tutarı kaydı
+- DİAE hesaplayıcısı (ortalama tüketim + örnek standart sapma + güvenlik stoğu)
+- CSV tabloları ve JSON yedeği dışa aktarma
+
+KURULUM / GÜNCELLEME:
+1. Mevcut GitHub deposunun bilgisayarındaki klasörünün yedeğini al.
+2. Bu ZIP içindeki index.html, app.js ve styles.css dosyalarını depo kökündeki
+   aynı adlı dosyalarla değiştir. Diğer dosyaları da mevcut projeyle karşılaştır;
+   worker klasörünü ve Cloudflare ayarlarını gereksiz yere değiştirme.
+3. GitHub Desktop kullanıyorsan değişiklikleri gözden geçirip commit ve push yap.
+4. GitHub Pages güncellendikten sonra sayfayı Ctrl+F5 ile yenile.
+5. Alt menüde Araştırma sekmesini aç.
+
+ÖNEMLİ SINIRLAR:
+- Araştırma kayıtları yalnızca o tarayıcının localStorage alanında tutulur.
+- Bu sürümde merkezî veri tabanı, çok cihazlı eşitleme, kullanıcı girişi,
+  rol tabanlı erişim ve sunucu yedeklemesi YOKTUR.
+- Tarayıcı verilerini temizlemek kayıtları silebilir. Düzenli JSON yedeği al.
+- Altı hanenin farklı cihazlardan veri girmesi için güvenli sunucu altyapısı
+  kurulmadan saha verisi toplamaya başlama.
+- DİAE sonucu deneysel karar desteğidir; gıda güvenliği kararının yerine geçmez.
+  STT geçmiş ürün tüketim önerisi verilemez; TETT tek başına güvenlik kararı değildir.
+- Bu yazılım henüz saha verisiyle doğrulanmış değildir. Örnek/sentetik sonuç
+  üretilmez; rapora yalnızca gerçekten toplanmış ve kontrol edilmiş veri yazılır.
+
+
+GÜNCELLEME v0.6 — FİYAT ARAŞTIRMA ALANI
+============================================================
+
+Bu pakette fiyat ekranı iki bölüme ayrılmıştır:
+1. Ürünü araştır: Market Fiyatı resmî platformunu yeni sekmede açar.
+   Ürün adı girilmişse panoya kopyalamayı dener; açılan platformda arama alanına yapıştırılır.
+2. Fiyatı kaydet: Platformda kontrol ettiğin fiyatı veya başka bir kaynaktan
+   doğruladığın fiyatı kullanıcı olarak kaydedebilirsin.
+
+Fiyat geçmişinde kayıtlar "Manuel kayıt" olarak etiketlenir. Eski kayıtlar da
+geriye dönük olarak manuel kabul edilir. Birim fiyat, miktar bilgisi varsa
+g/kg, ml/L veya adet bazında hesaplanıp gösterilir. Ürün arama alanı bu
+cihazdaki kayıtları filtreler.
+
+ÖNEMLİ:
+- Bu v0.6 paketi market platformundan fiyatları otomatik okuyup İsrafEşik'e
+  aktarmamaktadır. Resmî platformun halka açık bir geliştirici API'si veya
+  izinli otomatik entegrasyon yöntemi bu çalışma sırasında doğrulanamamıştır.
+- Market Fiyatı platformunda görülen fiyatlar şube/konum bazlı olabilir;
+  sanal market fiyatlarından farklılık gösterebilir. Alışveriş öncesi
+  ilgili şubede kontrol edilmelidir.
+- Eski fiyat kayıtları silinmez; mevcut localStorage anahtarları korunur.
+- PWA önbellek sürümü v06 olarak artırılmıştır.
+
+KURULUM:
+1. GitHub deposunun mevcut hâlinin yedeğini al.
+2. ZIP içindeki index.html, app.js, styles.css ve sw.js dosyalarını
+   deponun kök dizinine yükleyip aynı adlı dosyaların üzerine yaz.
+3. manifest.webmanifest dosyası değişmedi; mevcut dosyanı koruyabilirsin.
+4. KURULUM.txt dosyasını istersen güncelle.
+5. assets klasörünü ve içindeki ikonları silme; bu paket onları içermez.
+6. Commit changes / push işlemini yap.
+7. GitHub Pages dağıtımı bittikten sonra siteyi Ctrl+Shift+R ile yenile.
+   iPhone'da Safari'de sayfayı yeniden aç; gerekirse Ana Ekran kısayolunu
+   kaldırıp siteyi tekrar Ana Ekrana Ekle.
+
+Sonraki otomatik entegrasyon aşaması için Cloudflare Worker kaynak kodu ve
+kullanılmasına izin verilen fiyat veri kaynağının API/dokümantasyonu gerekir.

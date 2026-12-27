@@ -145,6 +145,39 @@ let household=readStore('israfesik-household',{member:'Ben',budget:0});
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateTR=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR');
 const stores=['A101','BİM','ŞOK','Migros','CarrefourSA','Diğer'];
+const MARKET_PRICE_SOURCE='https://marketfiyati.org.tr/';
+const normalizeProductName=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
+function unitPriceRecord(r){
+  if(!r.qty||!Number.isFinite(Number(r.price))||Number(r.qty)<=0)return null;
+  const multiplier=r.unit==='g'||r.unit==='ml'?1000:1;
+  const label=r.unit==='g'?'kg':r.unit==='ml'?'L':'adet';
+  return {value:Number(r.price)/Number(r.qty)*multiplier,label};
+}
+function renderPriceResearch(){
+  const box=$('#priceResearchResults'); if(!box)return;
+  const query=normalizeProductName($('#priceSearchQuery')?.value);
+  if(!query){box.innerHTML='<p class="empty-list">Kaydettiğin fiyatlar ürün adına göre burada da aranabilir.</p>';return;}
+  const rows=priceRecords.filter(r=>normalizeProductName(r.product).includes(query)||query.includes(normalizeProductName(r.product)))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
+  if(!rows.length){box.innerHTML='<p class="empty-list">Bu adla kayıtlı fiyat bulunamadı. Resmî platformda arayabilir veya aşağıdan manuel fiyat ekleyebilirsin.</p>';return;}
+  box.innerHTML='<div class="price-result-heading">Bu cihazdaki kayıtlar <small>Canlı fiyat değildir</small></div>'+rows.map(r=>{
+    const up=unitPriceRecord(r);
+    const source=r.source==='automatic'?'Otomatik kaynak':'Manuel kayıt';
+    return `<div class="price-result-row"><div><strong>${escapeHTML(r.product)} · ${money(r.price)}</strong><small>${escapeHTML(r.store)} · ${dateTR(r.date)} · ${source}${up?` · ${money(up.value)}/${up.label}`:''}</small></div></div>`;
+  }).join('');
+}
+$('#priceSearchQuery')?.addEventListener('input',renderPriceResearch);
+$('#openMarketSource')?.addEventListener('click',()=>{
+  const query=$('#priceSearchQuery')?.value.trim()||'';
+  const opened=window.open(MARKET_PRICE_SOURCE,'_blank');
+  if(opened)opened.opener=null;
+  if(!opened){toast('Yeni sekme engellendi. Tarayıcıdan marketfiyati.org.tr adresini aç.');return;}
+  if(query&&navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(query).then(()=>toast('Ürün adı kopyalandı. Açılan sitede arama alanına yapıştır.'))
+      .catch(()=>toast('Açılan sitede ürün adını kendin yaz.'));
+  }else toast('Açılan resmî sitede ürün adını arat.');
+});
+
 
 // Household list: profiles share this browser/device only; no cloud synchronization.
 const listScreen=$('#listScreen');
@@ -159,8 +192,8 @@ if(listScreen){
   family.after(familyNote);
 }
 
-// Barcode scan — native BarcodeDetector where supported; manual code lookup always available.
-let scanStream=null, scanLoop=false;
+// Barcode scan — use native BarcodeDetector first, then ZXing as a cross-browser fallback.
+let scanStream=null, scanLoop=false, zxingControls=null;
 async function lookupProduct(code){
   const out=$('#productResult'); out.innerHTML='<p class="method-note">Ürün aranıyor…</p>';
   const clean=String(code).replace(/\D/g,'');
@@ -180,16 +213,44 @@ async function lookupProduct(code){
 $('#lookupBarcode')?.addEventListener('click',()=>lookupProduct($('#barcodeInput').value));
 $('#startScan')?.addEventListener('click',async()=>{
   const video=$('#barcodeVideo');
-  if(!('BarcodeDetector' in window)){toast('Bu tarayıcı otomatik barkod taramayı desteklemiyor. Numarayı elle gir.');return;}
+  if(!window.isSecureContext){toast('Kamera için güvenli HTTPS bağlantısı gerekli.');return;}
+  if(!navigator.mediaDevices?.getUserMedia){toast('Bu tarayıcı kameraya erişemiyor. Chrome veya Edge ile tekrar dene.');return;}
+  stopScanner();
+  video.hidden=false;
+  video.setAttribute('playsinline','');
+  video.muted=true;
   try{
-    const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
-    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    video.srcObject=scanStream;video.hidden=false;await video.play();scanLoop=true;toast('Barkodu kameraya göster.');
-    const tick=async()=>{if(!scanLoop)return;try{const codes=await detector.detect(video);if(codes.length){$('#barcodeInput').value=codes[0].rawValue;stopScanner();lookupProduct(codes[0].rawValue);return;}}catch(e){}requestAnimationFrame(tick);};
-    tick();
-  }catch(e){toast('Kamera açılamadı. Kamera iznini kontrol et.');}
+    // Prefer the browser's native detector when available.
+    if('BarcodeDetector' in window){
+      const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      video.srcObject=scanStream;await video.play();scanLoop=true;toast('Kamera açıldı. Barkodu kameraya göster.');
+      const tick=async()=>{if(!scanLoop)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;$('#barcodeInput').value=code;stopScanner();lookupProduct(code);return;}}catch(e){}requestAnimationFrame(tick);};
+      tick();return;
+    }
+    // ZXing fallback supports browsers that do not implement BarcodeDetector.
+    const ZX=window.ZXingBrowser;
+    if(!ZX?.BrowserMultiFormatReader)throw new Error('ZXing yüklenemedi. İnternet bağlantısını kontrol et.');
+    const reader=new ZX.BrowserMultiFormatReader();
+    toast('Kamera izni bekleniyor…');
+    zxingControls=await reader.decodeFromVideoDevice(undefined,video,(result,err)=>{
+      if(result){const code=result.getText();$('#barcodeInput').value=code;stopScanner();lookupProduct(code);}
+    });
+    toast('Kamera açıldı. Barkodu kameraya göster.');
+  }catch(e){
+    stopScanner();
+    const msg=String(e?.message||e);
+    if(e?.name==='NotAllowedError')toast('Kamera izni verilmedi. Tarayıcı adres çubuğundaki kamera simgesinden izin ver.');
+    else if(e?.name==='NotFoundError')toast('Bilgisayarda kamera bulunamadı veya başka uygulama kullanıyor.');
+    else toast('Kamera açılamadı: '+msg.slice(0,90));
+  }
 });
-function stopScanner(){scanLoop=false;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}const v=$('#barcodeVideo');if(v){v.pause();v.srcObject=null;v.hidden=true;}}
+function stopScanner(){
+  scanLoop=false;
+  if(zxingControls){try{zxingControls.stop();}catch(e){}zxingControls=null;}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  const v=$('#barcodeVideo');if(v){v.pause();v.srcObject=null;v.hidden=true;}
+}
 $('#stopScan')?.addEventListener('click',stopScanner);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScanner();});
 
@@ -197,13 +258,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScanner
 function renderPrices(){
   const box=$('#priceHistory'); if(!box)return;
   if(!priceRecords.length){box.innerHTML='<p class="empty-list">Henüz fiyat kaydı yok.</p>';}
-  else box.innerHTML=[...priceRecords].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(r=>`<div class="data-item"><div><strong>${escapeHTML(r.product)} · ${money(r.price)}</strong><small>${escapeHTML(r.store)} · ${dateTR(r.date)}${r.qty?` · ${number(r.qty)} ${escapeHTML(r.unit)}`:''}</small></div><button data-delete-price="${r.id}">Sil</button></div>`).join('');
+  else box.innerHTML=[...priceRecords].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(r=>{const up=unitPriceRecord(r);return `<div class="data-item"><div><strong>${escapeHTML(r.product)} · ${money(r.price)}</strong><small>${escapeHTML(r.store)} · ${dateTR(r.date)}${r.qty?` · ${number(r.qty)} ${escapeHTML(r.unit)}`:''}${up?` · ${money(up.value)}/${up.label}`:''} · ${r.source==='automatic'?'Otomatik kaynak':'Manuel kayıt'}</small></div><button data-delete-price="${r.id}">Sil</button></div>`;}).join('');
   renderPriceChart(); renderShrinkflation();
 }
 $('#priceForm')?.addEventListener('submit',e=>{
   e.preventDefault();
-  const record={id:Date.now()+Math.random(),product:$('#priceProduct').value.trim(),store:$('#priceStore').value,price:Number($('#priceValue').value),qty:Number($('#priceQty').value)||null,unit:$('#priceUnit').value,date:new Date().toISOString().slice(0,10)};
-  priceRecords.push(record);writeStore('israfesik-prices',priceRecords);e.target.reset();renderPrices();renderReport();toast('Fiyat geçmişine kaydedildi.');
+  const record={id:Date.now()+Math.random(),product:$('#priceProduct').value.trim(),store:$('#priceStore').value,price:Number($('#priceValue').value),qty:Number($('#priceQty').value)||null,unit:$('#priceUnit').value,date:new Date().toISOString().slice(0,10),source:'manual',createdAt:new Date().toISOString()};
+  priceRecords.push(record);writeStore('israfesik-prices',priceRecords);e.target.reset();renderPrices();renderPriceResearch();renderReport();toast('Manuel fiyat kaydedildi.');
 });
 $('#priceHistory')?.addEventListener('click',e=>{const id=Number(e.target.dataset.deletePrice);if(id){priceRecords=priceRecords.filter(x=>x.id!==id);writeStore('israfesik-prices',priceRecords);renderPrices();renderReport();}});
 function renderPriceChart(){
@@ -254,6 +315,32 @@ function renderReport(){
   renderShrinkflation();
 }
 if($('#monthlyBudget'))$('#monthlyBudget').value=household.budget||'';
-renderPrices();renderPantry();renderReport();
+renderPrices();renderPriceResearch();renderPantry();renderReport();
 
 // Refresh the PWA shell so newly added screens are not hidden by an older cache.
+
+
+// Research module v1 — pseudonymous pilot records stored locally on this device.
+const RKEY='israfesik-research-v1';
+let researchData=(()=>{try{return JSON.parse(localStorage.getItem(RKEY))||{daily:[],waste:[],shopping:[],decisions:[]};}catch{return {daily:[],waste:[],shopping:[],decisions:[]};}})();
+const rSave=()=>localStorage.setItem(RKEY,JSON.stringify(researchData));
+const rToday=new Date().toISOString().slice(0,10);
+['rDailyDate','rWasteDate','rShopDate'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=rToday;});
+const rHouse=()=>$('#rHouse')?.value||'H01', rPhase=()=>$('#rPhase')?.value||'baseline';
+const rNum=id=>Number($(id)?.value);
+function rDownload(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function rCsv(rows){if(!rows.length)return '';const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))];const cell=v=>`"${String(v??'').replace(/"/g,'""')}"`;return '\ufeff'+[keys.map(cell).join(';'),...rows.map(x=>keys.map(k=>cell(x[k])).join(';'))].join('\r\n');}
+function rRender(){
+ const sum=$('#rResearchSummary');if(!sum)return;
+ const edible=researchData.waste.reduce((n,x)=>n+x.edible,0), households=new Set([...researchData.daily,...researchData.waste,...researchData.shopping].map(x=>x.house)).size;
+ sum.innerHTML=`<div class="metric"><small>Günlük kayıt</small><strong>${researchData.daily.length}</strong><span>Tüketim / stok</span></div><div class="metric"><small>Atık tartımı</small><strong>${researchData.waste.length}</strong><span>Yenilebilir toplam: ${number(edible)} g</span></div><div class="metric"><small>Alışveriş kaydı</small><strong>${researchData.shopping.length}</strong><span>Fiş / miktar</span></div><div class="metric"><small>Veri girilen hane</small><strong>${households}/6</strong><span>H01–H06</span></div>`;
+ const all=[...researchData.daily.map(x=>({...x,_type:'Tüketim'})),...researchData.waste.map(x=>({...x,_type:'Atık'})),...researchData.shopping.map(x=>({...x,_type:'Alışveriş'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+ $('#rRecordList').innerHTML=all.length?all.map(x=>`<div class="data-item"><div><strong>${escapeHTML(x._type)} · ${escapeHTML(x.product)}</strong><small>${escapeHTML(x.house)} · ${dateTR(x.date)} · ${escapeHTML(x.phase)}</small></div><span class="status-pill">${x._type==='Atık'?number(x.edible)+' g':x._type==='Tüketim'?number(x.consumption)+' '+escapeHTML(x.unit):number(x.qty)+' '+escapeHTML(x.unit)}</span></div>`).join(''):'<p class="empty-list">Henüz araştırma kaydı yok.</p>';
+}
+$('#rDailyForm')?.addEventListener('submit',e=>{e.preventDefault();const s0=rNum('#rS0'),inc=rNum('#rIn'),s1=rNum('#rS1'),w=rNum('#rWaste'),o=rNum('#rOut'),ri=rNum('#rOtherIn');const c=s0+inc-s1-w-o+ri;const row={id:crypto.randomUUID(),house:rHouse(),phase:rPhase(),date:$('#rDailyDate').value,product:$('#rDailyProduct').value.trim(),category:$('#rDailyCategory').value,unit:$('#rDailyUnit').value,s0, inflow:inc,s1,waste:w,outflow:o,otherIn:ri,consumption:Number(c.toFixed(3)),valid:c>=0,note:$('#rDailyNote').value.trim(),createdAt:new Date().toISOString()};researchData.daily.push(row);rSave();rRender();e.target.reset();$('#rDailyDate').value=rToday;toast(c<0?'Kayıt eklendi; tüketim negatif, kontrol gerekli.':'Günlük tüketim kaydedildi.');});
+$('#rWasteForm')?.addEventListener('submit',e=>{e.preventDefault();const row={id:crypto.randomUUID(),house:rHouse(),phase:rPhase(),date:$('#rWasteDate').value,product:$('#rWasteProduct').value.trim(),category:$('#rWasteCategory').value,edible:rNum('#rEdible'),inedible:rNum('#rInedible'),reason:$('#rWasteReason').value,scaleNote:$('#rScaleNote').value.trim(),createdAt:new Date().toISOString()};researchData.waste.push(row);rSave();rRender();e.target.reset();$('#rWasteDate').value=rToday;toast('Atık tartımı kaydedildi.');});
+$('#rShopForm')?.addEventListener('submit',e=>{e.preventDefault();const row={id:crypto.randomUUID(),house:rHouse(),phase:rPhase(),date:$('#rShopDate').value,product:$('#rShopProduct').value.trim(),category:$('#rShopCategory').value,qty:rNum('#rShopQty'),unit:$('#rShopUnit').value,price:rNum('#rShopPrice')||null,receiptNote:$('#rReceiptNote').value.trim(),createdAt:new Date().toISOString()};researchData.shopping.push(row);rSave();rRender();e.target.reset();$('#rShopDate').value=rToday;toast('Alışveriş kaydedildi.');});
+$('#rDiaeForm')?.addEventListener('submit',e=>{e.preventDefault();const product=$('#dProduct').value.trim().toLocaleLowerCase('tr'),unit=$('#dUnit').value,house=rHouse(),phase=rPhase();const rows=researchData.daily.filter(x=>x.house===house&&x.phase===phase&&x.product.toLocaleLowerCase('tr')===product&&x.unit===unit&&x.valid).sort((a,b)=>a.date.localeCompare(b.date));const out=$('#rDiaeResult');if(rows.length<3){out.textContent=`Yeterli veri yok: ${rows.length} geçerli günlük kayıt bulundu. İlk pilot hesaplamada en az 3 günlük gözlem olmadan öneri gösterilmiyor.`;return;}const vals=rows.map(x=>x.consumption),n=vals.length,mean=vals.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1)),days=rNum('#dDays'),k=rNum('#dK'),stock=rNum('#dStock'),pack=rNum('#dPack')||0;const safety=k*sd*Math.sqrt(days),need=mean*days+safety,q=Math.max(0,need-stock),packs=pack>0?Math.ceil(q/pack):null;const result={id:crypto.randomUUID(),house,phase,product:$('#dProduct').value.trim(),unit,observations:n,mean:Number(mean.toFixed(3)),sd:Number(sd.toFixed(3)),days,k,stock,safety:Number(safety.toFixed(3)),forecastNeed:Number(need.toFixed(3)),purchaseQty:Number(q.toFixed(3)),pack,packs,createdAt:new Date().toISOString()};researchData.decisions.push(result);rSave();const decision=q>0?'AL (hesaplanan ihtiyaç mevcut stoktan fazla)':'BEKLET (mevcut stok tahmini ihtiyacı karşılıyor)';out.innerHTML=`<strong>${decision}</strong><p>Gözlem: ${n} gün · Ortalama tüketim: ${number(mean)} ${unit}/gün · Standart sapma: ${number(sd)} ${unit}</p><p>Güvenlik stoğu: ${number(safety)} ${unit} · Tahmini ihtiyaç: ${number(need)} ${unit} · Mevcut stok: ${number(stock)} ${unit}</p><p><strong>Hesaplanan satın alma miktarı: ${number(q)} ${unit}</strong>${packs!==null?`<br>Ambalaj: ${number(pack)} ${unit} · Paket sayısı: ${packs} · Paketleme fazlası: ${number(packs*pack-q)} ${unit}`:''}</p><small>Bu karar yalnızca matematiksel stok tahminidir; STT/TETT ve saklama güvenliğini geçersiz kılmaz.</small>`;rRender();});
+$('#rExportCsv')?.addEventListener('click',()=>{['daily','waste','shopping','decisions'].forEach(k=>rDownload(`israfesik_${k}_${rToday}.csv`,rCsv(researchData[k]),'text/csv;charset=utf-8'));toast('CSV dosyaları indiriliyor.');});
+$('#rBackupJson')?.addEventListener('click',()=>rDownload(`israfesik_arastirma_yedek_${rToday}.json`,JSON.stringify(researchData,null,2),'application/json'));
+rRender();

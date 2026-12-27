@@ -208,6 +208,10 @@ async function lookupProduct(code){
     out.innerHTML=`<div class="product-card">${p.image_front_url?`<img src="${escapeHTML(p.image_front_url)}" alt="Ürün görseli" loading="lazy">`:''}<div><strong>${escapeHTML(name)}</strong><small>Marka: ${escapeHTML(p.brands||'Belirtilmemiş')}</small><small>Miktar: ${escapeHTML(p.quantity||'Belirtilmemiş')}</small><small>Barkod: ${escapeHTML(p.code||clean)}</small><button type="button" class="secondary-button" id="addScannedProduct">Alışveriş listeme ekle</button></div></div>`;
     $('#addScannedProduct').addEventListener('click',()=>{listItems.push({name,done:false});saveList();toast('Ürün alışveriş listene eklendi.');});
     $('#priceProduct').value=name;
+    $('#priceSearchQuery').value=name;
+    $('#autoPriceBarcode').value=clean;
+    $('#autoPriceBarcode').dispatchEvent(new Event('input'));
+    renderPriceResearch();
   }catch(err){out.textContent='Ürün bilgisi alınamadı. İnternet bağlantını kontrol et veya barkodu elle tekrar dene.';}
 }
 $('#lookupBarcode')?.addEventListener('click',()=>lookupProduct($('#barcodeInput').value));
@@ -266,7 +270,7 @@ $('#priceForm')?.addEventListener('submit',e=>{
   const record={id:Date.now()+Math.random(),product:$('#priceProduct').value.trim(),store:$('#priceStore').value,price:Number($('#priceValue').value),qty:Number($('#priceQty').value)||null,unit:$('#priceUnit').value,date:new Date().toISOString().slice(0,10),source:'manual',createdAt:new Date().toISOString()};
   priceRecords.push(record);writeStore('israfesik-prices',priceRecords);e.target.reset();renderPrices();renderPriceResearch();renderReport();toast('Manuel fiyat kaydedildi.');
 });
-$('#priceHistory')?.addEventListener('click',e=>{const id=Number(e.target.dataset.deletePrice);if(id){priceRecords=priceRecords.filter(x=>x.id!==id);writeStore('israfesik-prices',priceRecords);renderPrices();renderReport();}});
+$('#priceHistory')?.addEventListener('click',e=>{const id=Number(e.target.dataset.deletePrice);if(id){priceRecords=priceRecords.filter(x=>x.id!==id);writeStore('israfesik-prices',priceRecords);renderPrices();renderPriceResearch();renderReport();}});
 function renderPriceChart(){
   const chart=$('#priceChart');if(!chart)return;
   const product=$('#priceProduct')?.value.trim();
@@ -344,3 +348,110 @@ $('#rDiaeForm')?.addEventListener('submit',e=>{e.preventDefault();const product=
 $('#rExportCsv')?.addEventListener('click',()=>{['daily','waste','shopping','decisions'].forEach(k=>rDownload(`israfesik_${k}_${rToday}.csv`,rCsv(researchData[k]),'text/csv;charset=utf-8'));toast('CSV dosyaları indiriliyor.');});
 $('#rBackupJson')?.addEventListener('click',()=>rDownload(`israfesik_arastirma_yedek_${rToday}.json`,JSON.stringify(researchData,null,2),'application/json'));
 rRender();
+
+// v0.7 — exact-barcode price observations from a separate read-only worker.
+// The existing AI_WORKER_URL and chat flow above are unchanged.
+(()=>{
+  const api='https://israfesik-prices.ilyasaktas1988.workers.dev';
+  const barcode=/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/;
+  const query=$('#priceSearchQuery'), code=$('#autoPriceBarcode'), products=$('#priceProductMatches'), results=$('#autoPriceResults'), status=$('#autoPriceStatus');
+  const find=$('#findPriceProducts'), lookup=$('#fetchAutoPrices');
+  if(!query||!code||!products||!results||!status||!find||!lookup)return;
+  let busy=false, selected=null, lastCall=0, blockedUntil=0, generation=0;
+  const setStatus=t=>status.textContent=t;
+  const clearPrices=()=>{results.replaceChildren();generation++;setStatus('Barkodu sorgula.');};
+  const manual=()=>{
+    const field=$('#priceProduct');
+    if(!field.value.trim())field.value=((selected?.barcode===code.value?selected?.name:'')||query.value.trim()||code.value.trim()).slice(0,60);
+    $('#priceForm').scrollIntoView({behavior:'smooth',block:'start'});
+    field.focus({preventScroll:true});
+  };
+  $('#manualPriceFallback').addEventListener('click',manual);
+  query.addEventListener('input',()=>{selected=null;code.value='';products.replaceChildren();clearPrices();});
+  code.addEventListener('input',()=>{selected=null;clearPrices();});
+  const begin=()=>{
+    if(busy)return false;
+    if(Date.now()<blockedUntil||Date.now()-lastCall<2200){setStatus('Lütfen birkaç saniye bekleyip yeniden dene.');return false;}
+    busy=true;lastCall=Date.now();find.disabled=lookup.disabled=true;return true;
+  };
+  const finish=()=>{busy=false;find.disabled=lookup.disabled=false;};
+  async function fetchData(path){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
+    try{
+      const res=await fetch(api+path,{signal:controller.signal,headers:{Accept:'application/json'}});
+      const data=await res.json();
+      if(!res.ok){
+        if(res.status===429){const seconds=Number(res.headers.get('Retry-After'));blockedUntil=Date.now()+(Number.isFinite(seconds)&&seconds>0?Math.max(seconds,7):60)*1000;}
+        throw new Error(typeof data.error==='string'?data.error:'Veri bağlantısı başarısız.');
+      }
+      return data;
+    }finally{clearTimeout(timer);}
+  }
+  function errorMessage(e){
+    return e?.name==='AbortError'?'Sorgu zaman aşımına uğradı. Manuel fiyat ekleyebilirsin.':(e?.message==='Failed to fetch'||e?.message==='Load failed'?'Fiyat bağlantısı kurulamadı. Worker yayını veya internet bağlantısını kontrol et. Manuel giriş kullanılabilir.':(e?.message||'Sorgu başarısız. Manuel giriş kullanılabilir.'));
+  }
+  function addText(parent,tag,value,className){
+    const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;parent.append(el);return el;
+  }
+  async function searchProducts(){
+    const q=query.value.trim();
+    if(q.length<2||q.length>80){setStatus('2–80 karakterlik ürün adı gir.');return;}
+    if(barcode.test(q)){code.value=q;selected=null;products.replaceChildren();return searchPrices();}
+    if(!begin())return;
+    const token=++generation;selected=null;code.value='';products.replaceChildren();results.replaceChildren();setStatus('Ürün kataloğu aranıyor…');
+    try{
+      const data=await fetchData('/products?q='+encodeURIComponent(q));
+      if(token!==generation)return;
+      if(!Array.isArray(data.products))throw new Error('Katalog yanıtı okunamadı. Manuel giriş kullanılabilir.');
+      if(!data.products.length){setStatus('Katalogda ürün bulunamadı. Barkodu elle gir veya manuel fiyat ekle.');return;}
+      setStatus('Ambalajı ve barkodu doğrula; doğru ürünü seç. Katalogda bulunması fiyat kaydı olduğu anlamına gelmez.');
+      for(const p of data.products){
+        if(!barcode.test(p.barcode))continue;
+        const b=addText(products,'button',[p.name,p.brand,p.quantity,p.barcode].filter(Boolean).join(' · '),'catalog-choice secondary-button');
+        b.type='button';
+        b.onclick=()=>{selected=p;query.value=p.name;code.value=p.barcode;products.replaceChildren();renderPriceResearch();clearPrices();setStatus('Ürün seçildi. Türkiye fiyatlarını sorgula.');};
+      }
+    }catch(e){if(token===generation)setStatus(errorMessage(e));}finally{finish();}
+  }
+  async function searchPrices(){
+    const exact=code.value.trim();
+    if(!barcode.test(exact)){setStatus('8, 12, 13 veya 14 haneli barkod gir veya önce katalogdan ürün seç.');return;}
+    if(!begin())return;
+    const token=++generation;results.replaceChildren();setStatus('Türkiye fiyat gözlemleri aranıyor…');
+    try{
+      const data=await fetchData('/prices?barcode='+encodeURIComponent(exact));
+      if(token!==generation)return;
+      if(!Array.isArray(data.observations)||data.barcode!==exact)throw new Error('Fiyat yanıtı okunamadı. Manuel giriş kullanılabilir.');
+      const rows=data.observations.filter(x=>x.barcode===exact&&x.currency==='TRY'&&Number.isFinite(x.price)&&x.price>0);
+      if(!rows.length){setStatus('Bu barkod için uygun Türkiye fiyat gözlemi bulunamadı. Market Fiyatı sitesini açabilir veya manuel girebilirsin.');return;}
+      setStatus(rows.length+' şube/indirim türü gözlemi bulundu. Canlı fiyat ve stok garantisi yok.'+(data.truncated?' İlk 50 kaynak kaydı değerlendirildi.':''));
+      const oldest=7*24*60*60*1000;
+      for(const discount of [false,true]){
+        const group=rows.filter(x=>x.discount===discount).sort((a,b)=>a.price-b.price);
+        if(!group.length)continue;
+        addText(results,'h3',discount?'İndirimli gözlemler — koşulları kontrol et':'Normal fiyat gözlemleri — düşük fiyattan yükseğe','auto-group-title');
+        group.forEach((r,i)=>{
+          const item=document.createElement('article');item.className='auto-price-row';results.append(item);
+          const head=document.createElement('div');head.className='auto-price-head';item.append(head);
+          addText(head,'strong',r.store);addText(head,'strong',money(r.price)+' / paket','auto-price-value');
+          addText(item,'small',[r.productName||(selected?.barcode===exact?selected.name:'')||'Barkod '+exact,r.quantity].filter(Boolean).join(' · '));
+          addText(item,'small',[r.city,r.branch&&r.branch!==r.city?r.branch:''].filter(Boolean).join(' · ')||'Şube '+r.locationId);
+          const stale=Date.now()-Date.parse(r.date+'T00:00:00Z')>oldest;
+          addText(item,'small','Gözlem: '+dateTR(r.date)+(stale?' · 7 günden eski':'')+(discount?' · İndirim koşulu olabilir':''),'auto-price-meta');
+          if(!discount&&i===0&&group.length>1)addText(item,'small','Listelenen normal gözlemlerde en düşük fiyat (bugünün fiyatı değildir).','auto-price-meta');
+          const link=addText(item,'a','Open Prices · kaynak kaydı ↗','auto-source');
+          link.href='https://prices.openfoodfacts.org/api/v1/prices/'+encodeURIComponent(r.id);link.target='_blank';link.rel='noopener noreferrer';
+        });
+      }
+      addText(results,'p','Aynı barkodun paket fiyatları karşılaştırılır. Farklı tarihler, şubeler ve indirim koşulları sonucu etkiler. Otomatik gözlemler bütçeye veya manuel fiyat defterine eklenmez.','method-note');
+    }catch(e){if(token===generation)setStatus(errorMessage(e));}finally{finish();}
+  }
+  find.addEventListener('click',searchProducts);
+  lookup.addEventListener('click',searchPrices);
+  $('#barcodeToPrice')?.addEventListener('click',()=>{
+    const value=$('#barcodeInput').value.trim();
+    if(!barcode.test(value)){toast('Önce geçerli barkodu gir.');return;}
+    if(code.value!==value){query.value='';renderPriceResearch();}
+    selected=null;code.value=value;products.replaceChildren();clearPrices();go('price');setStatus('Barkod aktarıldı. Türkiye fiyatlarını sorgula.');
+  });
+})();

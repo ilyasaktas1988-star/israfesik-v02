@@ -58,3 +58,17 @@
 .price-result-row strong{display:block;font-size:11px}
 .price-result-row small{display:block;color:var(--muted);font-size:9px;line-height:1.5;margin-top:4px}
 .price-research-card .method-note{margin-bottom:4px}
+
+/* v0.7 — price observations, accessible narrow-screen results */
+.auto-price-results{display:grid;gap:9px}
+.auto-group-title{font-size:13px;margin:6px 0 0;color:var(--ink)}
+.auto-price-row{border:1px solid #dce6df;border-radius:13px;background:#f8faf7;padding:12px;display:grid;gap:5px;overflow-wrap:anywhere}
+.auto-price-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:14px}
+.auto-price-value{color:#135f49;font-size:16px}
+.auto-price-row small{color:var(--muted);font-size:11px;line-height:1.5}
+.auto-price-row .auto-price-meta{color:#475e52}
+.auto-source,.price-research-card a{color:#135f49;text-decoration:underline;font-size:12px}
+.price-fallback-actions{display:flex;gap:8px;flex-wrap:wrap}
+.price-fallback-actions button{flex:1 1 130px}
+.catalog-choice{text-align:left;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+#fetchAutoPrices:disabled,#findPriceProducts:disabled{opacity:.6;cursor:wait}

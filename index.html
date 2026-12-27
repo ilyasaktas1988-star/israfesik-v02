@@ -92,18 +92,28 @@
           <div class="field-row"><button type="button" id="startScan" class="primary-button grow">Kamerayı aç <span>▣</span></button><button type="button" id="stopScan" class="secondary-button">Durdur</button></div>
           <label>Barkod numarası<input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Örn. 869..."></label>
           <button type="button" id="lookupBarcode" class="primary-button full-button">Ürünü sorgula <span>→</span></button>
+          <button type="button" class="secondary-button full-button" id="barcodeToPrice">Bu barkodun fiyatlarını araştır</button>
           <p class="method-note">Kamera desteği tarayıcıya göre değişir. iPhone Safari'de kamera barkod algılama desteklenmiyorsa barkod numarasını elle girebilirsin. Ürün kataloğu eksik veya hatalı olabilir.</p>
           <div id="productResult" class="product-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section class="screen" id="priceScreen">
-        <div class="page-intro"><span class="section-kicker">MARKET FİYATLARI</span><h1>Fiyatı araştır,<br><em>gerçek tasarrufu bul.</em></h1><p>Önce resmî fiyat karşılaştırma kaynağında ara. Bulduğun fiyatı kaydet; sonuç bulamazsan manuel giriş yap.</p></div>
+        <div class="page-intro"><span class="section-kicker">MARKET FİYATLARI</span><h1>Fiyatı araştır,<br><em>gerçek tasarrufu bul.</em></h1><p>Barkodla Türkiye fiyat gözlemlerini bul, aynı ürünün market kayıtlarını karşılaştır. Sonuç yoksa manuel ekle.</p></div>
         <div class="form-card price-research-card">
-          <div class="form-section-title"><span>01</span><div><strong>Ürünü araştır</strong><small>Resmî fiyat karşılaştırma platformunu aç</small></div></div>
+          <div class="form-section-title"><span>01</span><div><strong>Ürünü araştır</strong><small>Ürün kataloğu ve açık fiyat verisi</small></div></div>
           <label>Ürün adı veya marka<input id="priceSearchQuery" maxlength="100" placeholder="Örn. 1 L tam yağlı süt"></label>
-          <button type="button" id="openMarketSource" class="primary-button full-button">Market Fiyatı'nda ara <span>↗</span></button>
-          <p class="method-note">Arama, resmî platformda açılır. Ürünü ve şube fiyatını orada kontrol et; bu sürüm platformdan fiyatları otomatik içeri aktardığını iddia etmez.</p>
+          <button type="button" id="findPriceProducts" class="secondary-button full-button">Ürün kataloğunda ara</button>
+          <div id="priceProductMatches" class="price-research-results" aria-live="polite"></div>
+          <label>Barkod numarası<input id="autoPriceBarcode" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="8, 12, 13 veya 14 hane"></label>
+          <button type="button" id="fetchAutoPrices" class="primary-button full-button">Türkiye fiyatlarını sorgula <span>→</span></button>
+          <div id="autoPriceStatus" class="method-note" role="status" aria-live="polite">Bir ürün seç veya barkodunu gir.</div>
+          <div id="autoPriceResults" class="auto-price-results" aria-live="polite"></div>
+          <div class="price-fallback-actions">
+            <button type="button" id="manualPriceFallback" class="secondary-button">Manuel fiyat ekle</button>
+            <button type="button" id="openMarketSource" class="secondary-button">Market Fiyatı ↗</button>
+          </div>
+          <p class="method-note">Veri: <a href="https://prices.openfoodfacts.org/" target="_blank" rel="noopener">Open Prices</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>) · Ürün kataloğu: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a>. Tarihli gözlemler, canlı raf fiyatı değildir.</p>
           <div id="priceResearchResults" class="price-research-results" aria-live="polite"><p class="empty-list">Kaydettiğin fiyatlar ürün adına göre burada da aranabilir.</p></div>
         </div>
         <form id="priceForm" class="form-card price-entry-card">
@@ -117,7 +127,7 @@
         <div id="priceHistory" class="data-list"></div>
         <div class="section-heading"><div><span class="section-kicker">GÖRSELLEŞTİRME</span><h2>Fiyat değişimi</h2></div></div>
         <div id="priceChart" class="chart-card"><p class="empty-list">Grafik için fiyat kaydı ekle.</p></div>
-        <div class="privacy-note"><span>ⓘ</span><p><strong>Fiyat verisi hakkında</strong><br>Market Fiyatı platformu A101, BİM, CarrefourSA, Hakmar, Migros, Tarım Kredi ve ŞOK verilerini yayımlar. İsrafEşik bu sürümde kaynağı açıp aramayı kolaylaştırır; fiyatı otomatik içeri aktarma bağlantısı henüz yoktur. Manuel kayıtlar ayrı etiketlenir.</p></div>
+        <div class="privacy-note"><span>ⓘ</span><p><strong>Fiyat verisi hakkında</strong><br>Open Prices gözlemleri Türkiye ve TL ile sınırlandırılır. Market Fiyatı ayrı bir sitede açılır; izinsiz veri aktarımı yapılmaz. Otomatik gözlemler harcama toplamına eklenmez. Manuel kayıtlar cihazda ayrı tutulur.</p></div>
       </section>
 
       <section class="screen" id="pantryScreen">
@@ -226,8 +236,8 @@
           <label>Alışverişte önceliğin<select id="profilePriority"><option value="balanced">Fiyat ve israf dengesi</option><option value="waste">Gıda israfını azaltmak</option><option value="cost">Bütçeyi korumak</option></select></label>
           <button type="submit" class="primary-button full-button">Tercihlerimi kaydet <span>✓</span></button>
         </form>
-        <div class="privacy-note"><span>♧</span><p><strong>Gizlilik notu</strong><br>Bu prototipte girdiğin bilgiler sunucuya gönderilmez; tarayıcının yerel depolamasında tutulur.</p></div>
-        <div class="about-note"><strong>İsrafEşik · Araştırma prototipi v0.1</strong><p>Sonuçlar tahmini simülasyondur; gerçek ürünlerin saklama koşulları ambalaj üzerindeki talimatlara göre değişebilir.</p></div>
+        <div class="privacy-note"><span>♧</span><p><strong>Gizlilik notu</strong><br>Kiler ve manuel kayıtlar cihazda tutulur. Ürün adı/barkod sorguları ve asistan mesajları ilgili çevrimiçi servislere gönderilir.</p></div>
+        <div class="about-note"><strong>İsrafEşik · v0.7</strong><p>Sonuçlar tahmini simülasyondur; gerçek ürünlerin saklama koşulları ambalaj üzerindeki talimatlara göre değişebilir.</p></div>
       </section>
     </main>
 
